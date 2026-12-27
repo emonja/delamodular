@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cinco metrónomos / Five metronomes</title>
+<style>
+*{box-sizing:border-box}body{background:#000;color:#f6f9ff;margin:0;font:16px Arial,sans-serif;--blue:#509fff;--line:#243446}
+main{width:min(1080px,94%);margin:auto;padding:24px 0 40px}header,.row,nav,.settings,label{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header,small,button,.mono,summary,label{font:12px 'Courier New',monospace;letter-spacing:.045em}header,small,.blue,b{color:var(--blue)}header{border-bottom:1px solid var(--line);padding-bottom:12px}
+h1{font-size:clamp(34px,5.3vw,66px);letter-spacing:-.055em;margin:24px 0 6px;font-weight:500}
+p{line-height:1.5;color:#c1cfde;margin:6px 0 15px}button{cursor:pointer;background:black;color:white;border:1px solid #405369;padding:11px 14px;border-radius:5px;min-height:40px}button:hover,button:focus-visible{border-color:var(--blue);color:var(--blue)}
+#release{background:#1974ee;border-color:#1974ee;color:white;font-weight:bold;min-width:185px}#release:hover{background:#085bcc}
+svg,canvas{width:100%;display:block}#board{overflow:visible}#units{display:grid;grid-template-columns:repeat(5,1fr);width:95%;margin:0 auto 20px}
+.unit{text-align:center;min-width:0;border-right:1px solid var(--line)}.unit:last-child{border:0}.unit button{border:0;padding:4px;color:var(--blue);min-height:30px}.unit input{display:block;width:74%;margin:6px auto 10px}
+input{accent-color:#388eff;cursor:pointer;min-width:0}.unit output{font:clamp(17px,2.4vw,25px) monospace}.unit small{display:block;color:#afc3db;font-size:11px;letter-spacing:0}
+nav{justify-content:flex-start;flex-wrap:wrap;border-block:1px solid var(--line);padding:14px 0}#time{margin-left:auto}.row{margin:20px 0 10px;flex-wrap:wrap}canvas{height:95px}details{border-top:1px solid var(--line);margin-top:20px;padding:15px 0}summary{cursor:pointer;color:var(--blue)}.settings{margin:14px 0;flex-wrap:wrap}label{flex:1;min-width:230px}label input{width:48%}a{color:var(--blue)}#notes{max-width:790px;font-size:15px}
+@media(max-width:620px){main{padding-top:10px}header,button,small,.mono{font-size:10px}button{padding:8px}#release{min-width:0}nav{gap:6px}#time{display:none}p{font-size:14px}.unit small{font-size:9px}.unit button{font-size:10px;padding:0}#units{width:100%}.row{gap:5px}header{gap:4px}}
+</style>
+<main>
+<header><span>TECHNODRONE &nbsp; / &nbsp; <span data-i="lab"></span></span><button id="lang">EN</button></header>
+<h1 data-i="title"></h1><p data-i="prompt"></p>
+<div class="row mono"><span class="blue" id="state"></span><span data-i="legend"></span></div>
+<svg viewBox="0 0 1000 232" aria-label="5 metronomes" role="img">
+<defs>
+<g id="case" stroke-linejoin="round">
+<path d="M-64 187 L-22 33 Q-21 29 -16 29 H16 Q21 29 22 33 L64 187Z" stroke="#e7f1ff" fill="#070d16" stroke-width="2"/>
+<path d="M-53 177 L-17 39 H17 L53 177Z" stroke="#344963" fill="black"/>
+<path d="M-60 27 Q0 1 60 27" stroke="#365475" fill="none" stroke-dasharray="2 6" stroke-width="6"/>
+<path d="M0 44V135" stroke="#435b75"/><g id="marks"></g></g>
+<g id="arm"><path d="M0 17 V-145" stroke="white" stroke-width="4" stroke-linecap="round"/><rect x="-10" y="-111" width="20" height="27" rx="2" fill="#2687ff" stroke="#8cc8ff"/><circle r="7" fill="black" stroke="white" stroke-width="3"/><circle r="3" fill="#3494ff"/></g>
+</defs>
+<path d="M40 224H960" stroke="#627892" stroke-width="2"/>
+<g id="rollers"></g><g id="board"><rect x="20" y="188" width="960" height="10" fill="#318aff" rx="2"/></g>
+</svg>
+<div id="units"></div>
+<nav><button id="release"></button><button id="pause"></button><button id="reset" data-i="reset"></button><button id="sound"></button><span id="time" class="mono"></span></nav>
+<div class="row mono"><span data-i="trace"></span><span><span data-i="align"></span> <b id="coh"></b></span></div>
+<canvas id="trace"></canvas>
+<details><summary data-i="more"></summary>
+<div class="settings"><label><span data-i="mass"></span><input id="mass" type="range" min="12" max="160" value="18"><output>18</output></label>
+<label><span data-i="drag"></span><input id="drag" type="range" min="0" max="200" value="5"><output>5</output></label>
+<button id="shuffle" data-i="shuffle"></button></div>
+<div id="notes"></div>
+<a href="https://sciencedemonstrations.fas.harvard.edu/presentations/synchronization-metronomes" target="_blank" rel="noopener">Harvard · Synchronization of Metronomes ↗</a>
+</details></main>
+<script>
+"use strict";
+const tau=2*Math.PI,dt=1/480;
+let locked=true,mass=18,drag=5,t=0,x=0,v=0,arms=[];
+function reset(){
+ t=x=v=0;
+ arms=[0,68,152,197,305].map((deg,i)=>{
+ let bpm=[119,121,120,118,122][i],a=deg*tau/360;
+ return {bpm,q:Math.sin(a),u:Math.cos(a)*bpm*tau/120,on:true,last:-1,actual:0,beats:[]}
+ })
+}
+function step(){
+ let sum=0,n=0;
+ for(let p of arms)if(p.on){
+ let w=p.bpm*tau/120;
+ p.f=-w*w*1.350*Math.sin(1.45*p.q)/1.45+2.5*(1-4*p.q*p.q)*p.u;
+ sum+=p.f;n++
+ }
+ let acc=locked?0:-(sum+drag*v+12*x)/(mass+5-n);
+ v+=dt*acc;x+=dt*v;t+=dt;
+ for(let p of arms)if(p.on){
+ let prev=p.q;
+ p.u+=dt*(p.f-acc);p.q+=dt*p.u;
+ if(prev*p.q<0){
+ let time=t-dt*p.q/(p.q-prev);
+ if(p.last>=0)p.actual=60/(time-p.last);
+ p.last=time;p.beats.push(time);if(p.beats.length>40)p.beats.shift();
+ tick(arms.indexOf(p))
+ }
+ }
+}
+function coherence(){
+ let a=0,b=0,n=0;
+ for(let p of arms)if(p.on){
+ let phase=Math.atan2(p.q,p.u*120/(tau*p.bpm));
+ a+=Math.sin(phase);b+=Math.cos(phase);n++
+ }
+ return n<2?null:Math.hypot(a,b)/n
+}
+reset();
+const $=id=>document.getElementById(id);
+let en=0,running=true,sound=false,ctx,changes=[];
+const words={
+ lab:['OSCILADORES ACOPLADOS','COUPLED OSCILLATORS'],title:['Cinco metrónomos','Five metronomes'],
+ prompt:['¿Qué cambia cuando la mesa puede moverse? Suéltala, escucha unos segundos y vuelve a fijarla.','What changes when the table can move? Release it, listen for a while, then lock it again.'],
+ legend:['BPM AJUSTADOS / MEDIDOS','SET / MEASURED BPM'],reset:['↺ Reiniciar','↺ Reset'],trace:['PULSOS  /  ÚLTIMOS 10 s','TICKS  /  LAST 10 s'],align:['FASE EN COMÚN','PHASE ALIGNMENT'],
+ more:['Ajustes y guía del experimento','Settings and experiment guide'],mass:['Masa','Mass'],drag:['Resistencia','Resistance'],shuffle:['Variar fases','Scatter phases']}
+function L(es,english){return en?english:es}
+function labels(){
+ document.documentElement.lang=en?'en':'es';$('lang').textContent=en?'ES':'EN';
+ document.querySelectorAll('[data-i]').forEach(el=>el.textContent=words[el.dataset.i][en]);
+ $('state').textContent=locked?L('■ MESA FIJA','■ LOCKED') : L('↔ MESA LIBRE','↔ FREE');
+ $('release').textContent=locked?L('↔ Soltar mesa','↔ Release platform'):L('■ Fijar mesa','■ Lock platform');
+ $('pause').textContent=running?L('Ⅱ Pausa','Ⅱ Pause'):L('▶ Seguir','▶ Play');
+ $('sound').textContent=L('Sonido ','Sound ')+(sound?'ON':'OFF');
+ arms.forEach((p,i)=>{$('switch'+i).textContent='0'+(i+1)+(p.on?' Ⅱ':' ▶');$('switch'+i).title=p.on?L('Detener','Stop'):L('Arrancar','Restart');$('bpm'+i).setAttribute('aria-label','BPM 0'+(i+1))})
+ $('notes').innerHTML=L(
+ '<p>Con la mesa fija, observa si los pulsos que coinciden siguen juntos. Suelta la mesa durante 20 a 30 segundos. Después, fíjala otra vez. ¿Qué ocurre con el ritmo de cada uno?</p><p>Cambia los BPM con los deslizadores. Pulsa el número de un metrónomo para detenerlo o volverlo a poner en marcha. Prueba con uno a 150 BPM. Reiniciar recupera las condiciones iniciales.</p><p>Cada línea del registro corresponde a un metrónomo. Las marcas blancas indican cruces por el centro y las azules, cambios de estado de la mesa. El porcentaje mide la alineación instantánea de las fases activas. Busca una coincidencia sostenida y compara los BPM medidos.</p><p>Modelo simplificado de osciladores autoalimentados. Cada brazo empuja la mesa y la aceleración de la mesa influye en todos los brazos. La mesa libre tiene un retorno elástico débil. Masa y resistencia usan unidades relativas. El recorrido está ampliado y la cuerda no se agota.</p>',
+ '<p>With the platform locked, watch whether coincident ticks stay together. Release it for 20 to 30 seconds. Then lock it again. What happens to each tempo?</p><p>Use the sliders to change BPM. Press a metronome number to stop or restart it. Try setting one to 150 BPM. Reset restores the starting conditions.</p><p>Each row tracks one metronome. White marks show center crossings and blue lines mark platform changes. The percentage measures instantaneous phase alignment among active arms. Look for sustained alignment and compare the measured tempos.</p><p>A simplified model of self-sustaining oscillators. Each arm pushes the platform and its acceleration affects every arm. The free platform has a weak restoring spring. Mass and resistance are relative. Travel is exaggerated and the springs never run down.</p>')
+}
+
+function svg(id,s){$(id).insertAdjacentHTML('beforeend',s)}
+for(let i=0;i<14;i++){let d=i%3?6:12;svg('marks','<path stroke="#6883a0" d="M-'+d+' '+(48+i*6)+'h'+2*d+'"/>')}
+for(let i of [210,790])svg('rollers','<g id="wheel'+i+'"><circle r="12" stroke="#daeaff" fill="black" stroke-width="2"/><path d="M0 -9V9M-9 0H9" stroke="#499eff" stroke-width="2"/></g>')
+arms.forEach((p,i)=>{
+ svg('board','<g transform="translate('+(120+i*190)+' 0)"><use href="#case"/><use id="rod'+i+'" href="#arm" y="0"/><rect id="light'+i+'" x="-19" y="175" width="38" height="4" fill="#509fff"/></g>')
+ $('units').insertAdjacentHTML('beforeend','<div class="unit"><button id="switch'+i+'"></button><br><output id="set'+i+'"></output><input type="range" min="80" max="160" id="bpm'+i+'" value="'+p.bpm+'"><small id="read'+i+'"></small></div>')
+ $('bpm'+i).oninput=e=>arms[i].bpm=+e.target.value;
+ $('switch'+i).onclick=()=>{let a=arms[i];a.on=!a.on;a.q=a.on?1:0;a.u=a.actual=0;a.last=-1;labels()}
+})
+$('lang').onclick=()=>{en=1-en;labels()}
+$('release').onclick=()=>{locked=!locked;changes.push(t);v=0;labels()}
+$('pause').onclick=()=>{running=!running;labels()}
+$('reset').onclick=()=>{
+ reset();changes=[];locked=running=true;mass=18;drag=5;
+ for(let k of ['mass','drag']){$(k).value=$(k).defaultValue;$(k).nextElementSibling.value=$(k).value}
+ arms.forEach((p,i)=>$('bpm'+i).value=p.bpm);labels()
+}
+$('mass').oninput=e=>mass=+ (e.target.nextElementSibling.value=e.target.value)
+$('drag').oninput=e=>drag=+ (e.target.nextElementSibling.value=e.target.value)
+$('shuffle').onclick=()=>{for(let p of arms)if(p.on){let a=Math.random()*tau;p.q=Math.sin(a);p.u=Math.cos(a)*tau*p.bpm/120;p.last=-1;p.actual=0}}
+$('sound').onclick=()=>{
+ ctx??=new (window.AudioContext||window.webkitAudioContext)();ctx.resume();sound=!sound;labels()
+}
+function tick(i){
+ if(!sound)return;
+ let o=ctx.createOscillator(),g=ctx.createGain(),now=ctx.currentTime;
+ o.type='triangle';o.frequency.value=850+i*175;g.gain.setValueAtTime(.14,now);g.gain.exponentialRampToValueAtTime(.0001,now+.035);
+ o.connect(g).connect(ctx.destination);o.start(now);o.stop(now+.04)
+}
+let c=$('trace'),g=c.getContext('2d');
+function draw(){
+ let dx=42*x;
+ $('board').setAttribute('transform','translate('+dx+' 0)');
+ for(let i of [210,790])$('wheel'+i).setAttribute('transform','translate('+(i+dx/2)+' 211) rotate('+dx*2.29+')')
+ let w=c.clientWidth,r=devicePixelRatio||1;
+ if(c.width!==Math.round(w*r)||c.height!==Math.round(95*r)){c.width=Math.round(w*r);c.height=Math.round(95*r)}
+ g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,95);g.font='11px monospace';
+ const pos=time=>w-2-(w-28)*(t-time)/10;
+ g.fillStyle='#192838';for(let i=0;i<=10;i++)g.fillRect(pos(t-i),0,1,95)
+ while(changes.length&&changes[0]<t-10)changes.shift();
+ g.fillStyle='#318aff';for(let a of changes)g.fillRect(pos(a),0,2,95)
+ arms.forEach((p,i)=>{
+ $('rod'+i).setAttribute('transform','translate(0 157) rotate('+p.q*23+')')
+ $('light'+i).setAttribute('opacity',p.last>=0&&t-p.last<.095?1:.15)
+ $('set'+i).value=p.bpm;$('read'+i).textContent=p.actual?p.actual.toFixed(1):'—'
+ let y=i*19;g.fillStyle='#509fff';g.fillText('0'+(i+1),0,y+13);g.fillStyle='#152233';g.fillRect(26,y+9,w-26,1);
+ g.fillStyle='#fff';for(let b of p.beats)if(b>=t-10)g.fillRect(pos(b),y+2,1.8,14)
+ })
+ let R=coherence();$('coh').textContent=R==null?'—':Math.round(100*R)+'%';$('time').textContent=t.toFixed(1)+' s'
+}
+let prev=performance.now(),bank=0;
+function frame(now){
+ if(running){bank+=Math.min(.08,(now-prev)/1000);while(bank>=dt){step();bank-=dt}}
+ prev=now;draw();requestAnimationFrame(frame)
+}
+labels();requestAnimationFrame(frame)
+</script></html>

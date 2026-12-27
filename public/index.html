@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pitch · De la Modular</title>
+<style>
+*{box-sizing:border-box}
+:root{--pink:#ff86b3;--ink:#19151c;--mint:#63f5da;--paper:#fffaf5}
+body{margin:0;background:#100e12;color:var(--ink);font:14px Arial,sans-serif;min-height:100svh;display:grid;place-items:center;padding:3vw}
+main{width:min(940px,94vw);background:var(--pink);padding:clamp(14px,3vw,36px);border-radius:12px;box-shadow:0 6px #ba537b}
+header,footer,nav,.row,.meter{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font:bold clamp(38px,6vw,66px)/.95 Arial;margin:0;letter-spacing:-.07em}
+b,small,label,button,output,footer{font:bold 12px 'Courier New',monospace;letter-spacing:.05em}
+header{margin-bottom:22px}header b{font:bold 21px Arial;letter-spacing:-1px}
+header div{text-align:right}header small{display:block;margin-top:4px}
+section{background:var(--ink);color:var(--paper);border-radius:7px;padding:22px}
+.grid{display:grid;grid-template-columns:1fr .85fr 1.48fr 1.47fr;gap:16px}
+label{min-width:0;display:block;color:#e7c8d7}
+input{font:500 clamp(19px,3.1vw,32px) 'Consolas',monospace;color:white;background:transparent;border:none;border-bottom:1px solid #776974;border-radius:0;width:100%;padding:9px 0;letter-spacing:-.055em}
+label:last-child,label:last-child input,output{color:var(--mint)}
+input:focus{outline:none;border-color:var(--mint)}
+input[aria-invalid=true]{border-color:var(--pink)}
+button{cursor:pointer;color:inherit;border:1.5px solid;border-radius:5px;background:none;min-height:38px;padding:0 12px;touch-action:manipulation}
+button:focus-visible{outline:3px solid #3163ff;outline-offset:2px}
+button:disabled{opacity:.28;cursor:default}
+button:active:not(:disabled),.listening{background:var(--mint);color:var(--ink)}
+.meter{margin-top:22px;color:#cabfc9}
+.track{height:20px;flex:1;position:relative;background:repeating-linear-gradient(90deg,#80737f 0 1px,transparent 1px 2%) left center/100% 6px no-repeat}
+.track:before{content:'';position:absolute;inset:2px 0;background:repeating-linear-gradient(90deg,#cabfc9 0 1px,transparent 1px 10%);border-right:1px solid}
+i{position:absolute;top:0;width:4px;height:100%;background:var(--mint);transform:translateX(-50%);box-shadow:0 0 9px #63f5da80}
+.row{margin-top:14px;flex-wrap:wrap}
+output{font-size:14px}
+#snap{min-height:30px;font-size:11px}
+nav{margin:21px 0 14px}
+nav div{display:flex;align-items:center;gap:12px}
+nav button{font-size:20px;min-width:44px}
+#listen{touch-action:none;user-select:none;font-size:12px;background:var(--ink);color:white;border-color:var(--ink)}
+#listen.listening{background:var(--mint);color:var(--ink)}
+#keys{height:clamp(175px,25vw,270px);display:flex;position:relative;background:var(--ink);border:3px solid var(--ink);border-radius:7px;touch-action:none;user-select:none;-webkit-user-select:none}
+.key{height:100%;width:calc(100% / 7);position:relative;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:9px;padding:0 0 19px;background:var(--paper);border:1px solid var(--ink);box-shadow:inset 0 -7px #ded2d1;font:bold 19px Arial;touch-action:none}
+.key.dark{position:absolute;z-index:2;top:0;transform:translateX(-50%);background:var(--ink);color:white;width:9%;height:61%;font-size:15px;box-shadow:inset 0 -7px #38313a}
+.key small{opacity:.65}
+.key[aria-pressed=true],.key:active:not(:disabled){background:var(--mint);color:var(--ink);box-shadow:inset 0 -7px #34bcad}
+.key[aria-pressed=true]:before{content:'';width:9px;height:9px;background:currentColor;border-radius:50%}
+footer{margin-top:19px;flex-wrap:wrap;font-size:11px;letter-spacing:0}
+#err{color:var(--pink);margin-top:10px}
+@media(max-width:700px){
+.grid{grid-template-columns:1fr 1fr;gap:14px}input{font-size:clamp(18px,5.7vw,26px);padding:5px 0}
+section{padding:14px}header b{font-size:17px}small,label,nav b{font-size:10px}
+nav div{gap:6px}nav button,#listen{padding:0 7px;min-width:34px}
+.key.dark{font-size:12px}.key{font-size:16px}footer{font-size:10px}output{font-size:12px}
+}
+</style>
+<main>
+<header><h1>Pitch</h1><div><b>De la Modular</b><small>1 V/OCT · PITCH REFERENCE</small></div></header>
+<section>
+<div class="grid">
+<label>NOTE<input id="note" spellcheck="false" autocomplete="off" aria-label="Note and octave"></label>
+<label>MIDI<input id="midi" inputmode="decimal"></label>
+<label>FREQUENCY · Hz<input id="hz" inputmode="decimal"></label>
+<label>CV · 1 V/OCT<input id="cv" inputmode="text" aria-label="Pitch voltage"></label>
+</div>
+<div id="err" role="alert" hidden></div>
+<div class="meter"><small>−50</small><div class="track"><i id="needle"></i></div><small>+50</small></div>
+<div class="row"><output id="cents"></output><button id="snap">SNAP TO NOTE</button></div>
+</section>
+<nav><div><button id="down" aria-label="Octave down">↓</button><b id="oct"></b><button id="up" aria-label="Octave up">↑</button></div><button id="listen">◖)) HOLD TO HEAR</button></nav>
+<div id="keys" aria-label="One octave"></div>
+<footer><span>HOLD A KEY TO PLAY · RELEASE TO KEEP CV</span><span>C4 = MIDI 60 = 0 V &nbsp; / &nbsp; A4 = 440 Hz</span></footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), fields=['note','midi','hz','cv'].map($);
+const names='C C♯ D D♯ E F F♯ G G♯ A A♯ B'.split(' ');
+const label=n=>names[n%12]+(Math.floor(n/12)-1);
+const freq=m=>440*2**((m-69)/12);
+let pitch=69,ctx,osc,gain,held=null;
+const keys=names.map((name,k)=>{
+ const el=document.createElement('button');
+ el.className='key';el.dataset.k=k;
+ if(name.length>1){el.classList.add('dark');el.style.left=([1,3,6,8,10].indexOf(k)+1+(k>4?1:0))*100/7+'%'}
+ el.innerHTML=name+'<small></small>';$('keys').append(el);return el;
+});
+const base=()=>12*Math.floor(Math.round(pitch)/12);
+function setPitch(p,except=null){
+ pitch=Math.max(0,Math.min(127,p));
+ const n=Math.round(pitch),b=base(),d=(pitch-n)*100;
+ const vals=[label(n),+pitch.toFixed(5),freq(pitch).toFixed(4),((pitch-60)/12).toFixed(6)];
+ fields.forEach((f,k)=>{if(f!==except)f.value=vals[k];f.removeAttribute('aria-invalid')});
+ $('err').hidden=true;
+ $('needle').style.left=(50+d)+'%';
+ $('cents').textContent=label(n)+'  '+(d>=.005?'+':'')+(Math.abs(d)<.005?'0.00':d.toFixed(2))+' cents';
+ $('snap').disabled=Math.abs(d)<1e-8;
+ $('oct').textContent='OCTAVE '+(b/12-1);
+ $('down').disabled=pitch<12;$('up').disabled=pitch>115;
+ keys.forEach((el,k)=>{
+ el.disabled=b+k>127;el.setAttribute('aria-pressed',n===b+k);
+ el.setAttribute('aria-label',label(b+k));el.lastChild.textContent=el.disabled?'—':b+k;
+ });
+ if(osc)osc.frequency.setTargetAtTime(freq(pitch),ctx.currentTime,.003);
+}
+function edit(f,k){
+ const s=f.value.trim().replace('−','-').replace(',','.');
+ let m=NaN;
+ if(!k){
+ const a=/^([a-g])([#♯b♭]?)(-?\d+)$/i.exec(s);
+ if(a)m=12*(Number(a[3])+1)+[9,11,0,2,4,5,7]['ABCDEFG'.indexOf(a[1].toUpperCase())]+(a[2]?('#♯'.includes(a[2])?1:-1):0);
+ }else if(/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(s)){
+ const x=Number(s);m=k===1?x:k===2?69+12*Math.log2(x/440):60+12*x;
+ }
+ if(Number.isFinite(m)&&m>=-.00012&&m<=127.00012)setPitch(m,f);
+ else{f.setAttribute('aria-invalid',true);$('err').hidden=false;$('err').textContent=['Enter a note from C-1 to G9, e.g. Db4','MIDI range 0–127','Frequency range 8.1758–12543.854 Hz','Voltage range −5 to +5.583333 V'][k]}
+}
+fields.forEach((f,k)=>{
+ f.onfocus=()=>f.select();f.oninput=()=>edit(f,k);f.onblur=()=>setPitch(pitch);
+ f.onkeydown=e=>{
+ if(e.key==='Enter'&&!f.hasAttribute('aria-invalid'))f.blur();
+ if(e.key==='Escape')f.blur();
+ if(['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();setPitch(pitch+(e.key==='ArrowUp'?1:-1)*(e.shiftKey?.01:1))}
+ };
+});
+$('snap').onclick=()=>setPitch(Math.round(pitch));
+$('down').onclick=()=>setPitch(pitch-12);$('up').onclick=()=>setPitch(pitch+12);
+function play(id){
+ held=id;
+ if(!ctx){
+ ctx=new (window.AudioContext||window.webkitAudioContext)();
+ osc=ctx.createOscillator();gain=ctx.createGain();gain.gain.value=0;
+ osc.connect(gain).connect(ctx.destination);osc.start();
+ }
+ ctx.resume();osc.frequency.setValueAtTime(freq(pitch),ctx.currentTime);
+ gain.gain.setTargetAtTime(.065,ctx.currentTime,.006);$('listen').classList.add('listening');
+}
+function stop(){
+ held=null;if(gain)gain.gain.setTargetAtTime(0,ctx.currentTime,.009);
+ $('listen').classList.remove('listening');
+}
+function choose(el){if(el.dataset.k!==undefined&&!el.disabled)setPitch(base()+Number(el.dataset.k))}
+for(const el of [...keys,$('listen')]){
+ el.onpointerdown=e=>{
+ if(e.button!==0||held!==null)return;
+ e.preventDefault();document.activeElement.blur();el.setPointerCapture(e.pointerId);choose(el);play(e.pointerId);
+ };
+ el.onpointermove=e=>{
+ if(held!==e.pointerId||el===$('listen'))return;
+ const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.key');
+ if(target)choose(target);
+ };
+ el.onpointerup=el.onpointercancel=el.onlostpointercapture=e=>{if(held===e.pointerId)stop()};
+ el.oncontextmenu=e=>e.preventDefault();
+ el.onkeydown=e=>{if([' ','Enter'].includes(e.key)){e.preventDefault();if(!e.repeat){choose(el);play('key')}}};
+ el.onkeyup=()=>{if(held==='key')stop()};
+ el.onblur=()=>{if(held==='key')stop()};
+ el.onclick=e=>{if(!e.detail)choose(el)};
+}
+window.addEventListener('blur',stop);document.addEventListener('visibilitychange',stop);
+setPitch(pitch);
+</script></html>
+
