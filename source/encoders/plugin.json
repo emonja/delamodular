@@ -1,0 +1,28 @@
+{
+  "slug": "DeLaModularEncoders",
+  "name": "DeLaModular Encoders",
+  "version": "2.0.1",
+  "license": "proprietary",
+  "brand": "DeLaModular",
+  "author": "Esteban De la Monja",
+  "authorEmail": "",
+  "authorUrl": "",
+  "pluginUrl": "",
+  "manualUrl": "",
+  "sourceUrl": "",
+  "modules": [
+    {
+      "slug": "Baudot",
+      "name": "Baudot",
+      "description": "International Telegraph Alphabet No. 2 text-to-gate sequencer with figure shifts and clocked bit playback",
+      "tags": ["Sequencer", "Clock modulator", "Utility"]
+    },
+    {
+      "slug": "Samuel",
+      "name": "Samuel",
+      "description": "International Morse code text-to-gate sequencer with fixed clocked timing and independent dot and dash triggers",
+      "tags": ["Sequencer", "Clock modulator", "Utility"]
+    }
+  ]
+}
+

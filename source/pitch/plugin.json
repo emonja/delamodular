@@ -1,0 +1,19 @@
+{
+  "slug": "DeLaModularPitch",
+  "name": "De la Modular Pitch",
+  "brand": "De la Modular",
+  "version": "2.0.1",
+  "license": "proprietary",
+  "author": "Esteban De la Monja",
+  "modules": [
+    {
+      "slug": "Pitch",
+      "name": "Pitch",
+      "description": "Pitch reference with continuous 1 V/oct CV and a momentary sine tone.",
+      "tags": [
+        "Utility",
+        "Oscillator"
+      ]
+    }
+  ]
+}

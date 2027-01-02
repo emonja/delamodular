@@ -1,0 +1,5 @@
+1c9d81e3c9ab95fb5ce67966668e6174474dfd2a7c87ca9f5c5663b7781aeb44  encoders/DeLaModularEncoders-2.0.1-win-x64.vcvplugin
+8983ccdca8d2c524c597289326c3e1c53fc47a2ca25e1112ab357ee01a9f2b36  maybe/DeLaModularMaybe-2.0.0-win-x64.vcvplugin
+ca08e3e1f01c0eaed0be08d9b9b1278a983b8a46dc369456987523e481e5ee9b  narrow/Narrow-2.0.3-win-x64.vcvplugin
+9821def91ec3ebd69ddc6ade23215a01cc628070e93baacd0d386e02fa6fa692  ontological/DeLaModularOntological-2.0.3-win-x64.vcvplugin
+0022e9dceb002324d5c5167f559fc0b171eed78624195322951eb321337c7dc1  pitch/DeLaModularPitch-2.0.1-win-x64.vcvplugin

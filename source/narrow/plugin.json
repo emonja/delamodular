@@ -1,0 +1,47 @@
+{
+  "slug": "Narrow",
+  "name": "Narrow",
+  "version": "2.0.3",
+  "license": "proprietary",
+  "brand": "De la Modular",
+  "author": "Esteban De la Monja",
+  "authorEmail": "",
+  "authorUrl": "",
+  "pluginUrl": "",
+  "manualUrl": "",
+  "sourceUrl": "",
+  "donateUrl": "",
+  "changelogUrl": "",
+  "modules": [
+    {
+      "slug": "BlindPanel",
+      "name": "Narrow Buffer",
+      "tags": [
+        "Sampler",
+        "Recording"
+      ],
+      "description": "Single clocked audio buffer with independent clock and signal thru",
+      "hidden": true
+    },
+    {
+      "slug": "Narrow",
+      "name": "Narrow",
+      "description": "Four clocked sampling buffers with individual and mixed outputs",
+      "tags": [
+        "Sampler",
+        "Recording",
+        "Sequencer"
+      ]
+    },
+    {
+      "name": "Ontological Metronomes",
+      "description": "Five wind-up metronomes on a shared moving platform",
+      "tags": [
+        "Clock",
+        "LFO"
+      ],
+      "slug": "OntologicalMetronomes",
+      "hidden": true
+    }
+  ]
+}

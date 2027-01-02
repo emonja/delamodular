@@ -1,0 +1,19 @@
+{
+  "slug": "DeLaModularOntological",
+  "name": "Ontological",
+  "version": "2.0.3",
+  "license": "proprietary",
+  "brand": "De la Modular",
+  "author": "Esteban De la Monja",
+  "modules": [
+    {
+      "name": "Ontological Metronomes",
+      "description": "Five wind-up metronomes on a shared moving platform",
+      "tags": [
+        "Clock",
+        "LFO"
+      ],
+      "slug": "OntologicalMetronomes"
+    }
+  ]
+}
