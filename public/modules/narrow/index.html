@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Narrow · De la Modular</title><link rel="stylesheet" href="../assets/manual.css"></head>
+<body><header><a class="brand" href="../">De la Modular</a><nav aria-label="Navigation"><a href="../">Modules</a><a href="../../">Pitch tool</a><a href="../../metronomos/">Metronomes</a><a href="https://github.com/emonja/delamodular">GitHub</a></nav></header>
+<main><a class="back" href="../">← All modules</a><div class="detail"><figure class="panel"><img src="../assets/narrow.png" alt="Narrow faceplate artwork"><figcaption>Faceplate artwork · 20 HP · 2.0.3</figcaption></figure><article><div class="meta">20 HP · Version 2.0.3 · VCV Rack 2</div><h1>Narrow</h1><p class="subtitle">Record. Revisit. Displace.</p><p class="intro">Four clocked sampling buffers with individual recording, playback and mixed outputs.</p><div class="actions"><a class="btn" download href="../../downloads/narrow/Narrow-2.0.3-win-x64.vcvplugin">Download Windows x64</a><a class="btn secondary" href="https://github.com/emonja/delamodular/tree/main/source/narrow">Source code</a></div><p class="meta"><a href="../#installation">Installation and compatibility</a></p><section class="section"><h2>First patch</h2><ol><li>Patch audio or CV to SIGNAL IN and clock to CLK IN.</li><li>Arm REC and PLAY on some or all four steps, and let material accumulate.</li><li>Use STEP OUT or MIX OUT through an attenuated monitoring path. Adjust SIZE and GLOBAL SIZE.</li></ol></section><section class="section"><h2>Controls &amp; connections</h2><table><tbody><tr><th scope="row">REC ARM / REC CV</th><td>Individual recording arm and external record control.</td></tr>
+<tr><th scope="row">SIZE / GLOBAL SIZE</th><td>Individual and global buffer duration.</td></tr>
+<tr><th scope="row">PLAY ARM / PLAY CV</th><td>Individual playback arms and external play control.</td></tr>
+<tr><th scope="row">REC ALL / REC RANDOM</th><td>Arm all or randomly select recording buffers.</td></tr>
+<tr><th scope="row">PLAY ALL / PLAY RANDOM</th><td>Arm all or randomly select playback buffers.</td></tr>
+<tr><th scope="row">SIGNAL IN / SIGNAL THRU</th><td>Signal source and unprocessed continuation.</td></tr>
+<tr><th scope="row">CLK IN / CLK THRU</th><td>Step on clock; pass clock onward.</td></tr>
+<tr><th scope="row">STEP / RESET / PANIC</th><td>Manual advance, reset sequence positioning or stop playback.</td></tr>
+<tr><th scope="row">STEP OUT / STEP LED</th><td>Individual buffer signal and activity indication.</td></tr>
+<tr><th scope="row">TRIG OUT</th><td>Trigger on playback onset.</td></tr>
+<tr><th scope="row">SYNC IN / SYNC OUT</th><td>Sequence handoff between Narrow modules on shared clock.</td></tr>
+<tr><th scope="row">VOLUME CV / MIX OUT</th><td>Output level control and combined signal.</td></tr></tbody></table></section><section class="section"><h2>Behavior</h2><p>An armed buffer records while it is not playing; recording does not overwrite the same buffer during a playback tail. Disarm recording to preserve captured content during the session.</p>
+<p>Sample buffers are volatile: refill them after reopening a patch. Right-click for global and per-step fade options.</p>
+<p>Hidden legacy Narrow Buffer and Ontological models are retained for older patches. New Ontological instances use its separate plugin.</p></section><section class="section"><h2>Try this</h2><p>Audio to SIGNAL IN, Ontological CLK OUT to CLK IN. Try intermittent REC CV from MAYBE while keeping play arms active. Send individual returns to separate effects.</p></section></article></div></main>
+<footer>De la Modular · Esteban De la Monja · VCV Rack 2</footer></body></html>
+

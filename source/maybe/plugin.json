@@ -1,0 +1,9 @@
+{
+  "slug":"DeLaModularMaybe",
+  "name":"De la Modular Maybe",
+  "brand":"De la Modular",
+  "version":"2.0.0",
+  "license":"proprietary",
+  "author":"Esteban De la Monja",
+  "modules":[{"slug":"Maybe","name":"MAYBE","description":"Five cascading probability gates with independent and exclusive modes, per-channel CV and master chance.","tags":["Random","Switch","Utility"]}]
+}
