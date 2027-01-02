@@ -6,18 +6,18 @@ Experiments in time, signal, repetition and chance for VCV Rack 2. Designed by E
 
 | Module | Width | Version | Documentation | Windows x64 | Source |
 | --- | ---: | --- | --- | --- | --- |
-| Baudot | 20 HP | 2.0.1 | [Manual](public/modules/baudot/index.html) | [Download](https://delamodular.web.app/downloads/encoders/DeLaModularEncoders-2.0.1-win-x64.vcvplugin) | [Source](source/encoders/) |
-| Samuel | 20 HP | 2.0.1 | [Manual](public/modules/samuel/index.html) | [Download](https://delamodular.web.app/downloads/encoders/DeLaModularEncoders-2.0.1-win-x64.vcvplugin) | [Source](source/encoders/) |
-| Pitch | 8 HP | 2.0.1 | [Manual](public/modules/pitch/index.html) | [Download](https://delamodular.web.app/downloads/pitch/DeLaModularPitch-2.0.1-win-x64.vcvplugin) | [Source](source/pitch/) |
-| MAYBE | 10 HP | 2.0.0 | [Manual](public/modules/maybe/index.html) | [Download](https://delamodular.web.app/downloads/maybe/DeLaModularMaybe-2.0.0-win-x64.vcvplugin) | [Source](source/maybe/) |
-| Narrow | 20 HP | 2.0.3 | [Manual](public/modules/narrow/index.html) | [Download](https://delamodular.web.app/downloads/narrow/Narrow-2.0.3-win-x64.vcvplugin) | [Source](source/narrow/) |
-| Ontological Metronomes | 30 HP | 2.0.3 | [Manual](public/modules/ontological/index.html) | [Download](https://delamodular.web.app/downloads/ontological/DeLaModularOntological-2.0.3-win-x64.vcvplugin) | [Source](source/ontological/) |
+| Baudot | 20 HP | 2.0.1 | [Manual](public/modules/baudot/index.html) | [Download](https://raw.githubusercontent.com/emonja/delamodular/main/public/downloads/encoders/DeLaModularEncoders-2.0.1-win-x64.vcvplugin) | [Source](source/encoders/) |
+| Samuel | 20 HP | 2.0.1 | [Manual](public/modules/samuel/index.html) | [Download](https://raw.githubusercontent.com/emonja/delamodular/main/public/downloads/encoders/DeLaModularEncoders-2.0.1-win-x64.vcvplugin) | [Source](source/encoders/) |
+| Pitch | 8 HP | 2.0.1 | [Manual](public/modules/pitch/index.html) | [Download](https://raw.githubusercontent.com/emonja/delamodular/main/public/downloads/pitch/DeLaModularPitch-2.0.1-win-x64.vcvplugin) | [Source](source/pitch/) |
+| MAYBE | 10 HP | 2.0.0 | [Manual](public/modules/maybe/index.html) | [Download](https://raw.githubusercontent.com/emonja/delamodular/main/public/downloads/maybe/DeLaModularMaybe-2.0.0-win-x64.vcvplugin) | [Source](source/maybe/) |
+| Narrow | 20 HP | 2.0.3 | [Manual](public/modules/narrow/index.html) | [Download](https://raw.githubusercontent.com/emonja/delamodular/main/public/downloads/narrow/Narrow-2.0.3-win-x64.vcvplugin) | [Source](source/narrow/) |
+| Ontological Metronomes | 30 HP | 2.0.3 | [Manual](public/modules/ontological/index.html) | [Download](https://raw.githubusercontent.com/emonja/delamodular/main/public/downloads/ontological/DeLaModularOntological-2.0.3-win-x64.vcvplugin) | [Source](source/ontological/) |
 
 ## Install
 
 In Rack 2, choose **Help → Open user folder**, quit Rack, then put the compressed `.vcvplugin` into `plugins-win-x64`. Relaunch Rack and search for De la Modular. Encoders installs both Baudot and Samuel. These are direct distributions, not official VCV Library listings.
 
-Prebuilt packages are Windows x64 only. The matching Rack SDK is needed for other platforms. Documentation and download URLs become live when the `public` directory is deployed to the existing website.
+Prebuilt packages are Windows x64 only. The matching Rack SDK is needed for other platforms. Documentation is published to the existing Firebase website; downloads are served directly by GitHub. Use `firebase deploy --only hosting --project delamodular` from the repository root (after signing in to Firebase).
 
 ## Repository
 

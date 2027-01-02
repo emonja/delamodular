@@ -1,0 +1,12 @@
+{
+  "hosting": {
+    "site": "delamodular",
+    "public": "public",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**",
+      "**/downloads/**"
+    ]
+  }
+}
